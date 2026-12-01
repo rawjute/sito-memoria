@@ -1,0 +1,6 @@
+# Configurazione con il segreto di Google: ognuno la crea da app/config.example.php
+app/config.php
+
+# Elenco, copie dei file e collegamento al Drive: dati del server, non codice
+data/*
+!data/.htaccess

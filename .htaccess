@@ -1,0 +1,13 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "\.(md|json|lock|example\.php)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# File grandi (video): lasciare a PHP il tempo di inviarli.
+<IfModule mod_php.c>
+    php_value max_execution_time 0
+</IfModule>
