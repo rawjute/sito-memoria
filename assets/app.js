@@ -41,7 +41,7 @@
   function thumb(it) {
     if (DEMO || it.kind === 'audio' || (!it.thumb && it.kind !== 'img')) return placeholder(it);
     var ov = it.kind === 'video' ? '<span class="ov"><span class="play"></span></span>' : it.kind === 'pdf' ? '<em class="pdf">PDF</em>' : '';
-    return '<div class="th real" data-id="' + esc(it.id) + '"><img loading="lazy" alt="" src="thumb.php?id=' + encodeURIComponent(it.id) + '">' + ov + '</div>';
+    return '<div class="th real' + (it.kind === 'video' ? ' vid' : '') + '" data-id="' + esc(it.id) + '"><img loading="lazy" alt="" src="thumb.php?id=' + encodeURIComponent(it.id) + '">' + ov + '</div>';
   }
   // Se Google non ha un'anteprima: per le foto piccole si usa il file, altrimenti il disegno segnaposto.
   document.addEventListener('error', function (e) {

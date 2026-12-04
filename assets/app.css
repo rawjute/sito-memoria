@@ -139,6 +139,9 @@ a.floor:hover .windows i span{opacity:1}
 .th{position:relative;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;background:var(--paper2)}
 .th>img{width:100%;height:100%;object-fit:cover;display:block}
 .masonry .th{aspect-ratio:var(--ar)}
+/* Anteprime dei video intere (anche quelli girati in verticale), su fondo scuro come in un lettore. */
+.th.real.vid{background:#11141c}
+.th.real.vid>img{object-fit:contain}
 .masonry .th.real{aspect-ratio:auto;min-height:120px}
 .masonry .th.real>img{height:auto}
 .th em{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:11px;background:#000a;color:#fff;padding:1px 6px;border-radius:4px}
@@ -191,8 +194,9 @@ em.pdf{background:#b3261e}
 .lb{position:fixed;inset:0;background:#141824ee;display:grid;place-items:center;z-index:50;padding:20px}
 .lb[hidden]{display:none}
 .lb-box{background:#fff;border-radius:16px;overflow:hidden;width:min(1180px,100%);height:min(86vh,820px);display:grid;grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr)}
-.lb-media{background:#11141c;display:grid;place-items:center;min-height:0;position:relative}
-.lb-media>img,.lb-media>video{max-width:100%;max-height:100%;display:block}
+.lb-media{background:#11141c;display:grid;place-items:center;min-height:0;min-width:0;position:relative;overflow:hidden}
+/* Foto e video occupano tutto il riquadro e si adattano senza tagli: i verticali hanno le bande ai lati. */
+.lb-media>img,.lb-media>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#11141c}
 .lb-media>iframe{width:100%;height:100%;border:0;background:#fff}
 .lb-media .th{width:100%;height:100%;aspect-ratio:auto}
 .lb-media audio{position:absolute;left:24px;right:24px;bottom:24px;width:calc(100% - 48px)}
