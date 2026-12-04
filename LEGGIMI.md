@@ -5,6 +5,7 @@ Il sito mostra il materiale della cartella **ARCHIVIO** del Drive della scuola c
 - Si entra solo con l'account Google della scuola.
 - Si lavora solo nel Drive: il sito rilegge le cartelle da solo.
 - Foto, PDF, Documenti e Presentazioni Google, MP3 e MP4 si guardano solo dentro il sito, senza pulsanti per scaricarli. I PDF sono mostrati con pdf.js, caricato da cdn.jsdelivr.net: i browser della scuola devono poter raggiungere quel sito.
+- Le pagine web (file `.html`) si aprono in una finestra isolata: animazioni e parti interattive funzionano, ma la pagina non può accedere al sito né all'account di chi la guarda. Vanno bene le pagine fatte di un solo file: immagini o fogli di stile salvati come file separati non si vedono.
 - Word, PowerPoint e gli altri formati non vengono mostrati: caricateli in PDF, oppure apriteli in Drive e salvateli come Documento o Presentazione Google.
 - Il titolo mostrato è il nome del file senza estensione e senza l'ultima parte dopo il trattino, dove c'è il nome di chi l'ha caricato: "Articolo - Mario Rossi.pdf" diventa "Articolo".
 - Le classi senza materiale non hanno la porta.

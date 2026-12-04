@@ -17,7 +17,8 @@ foreach ($tree['floors'] as &$fl) {
     foreach ($fl['classes'] as $c) {
         $items = [];
         foreach ($c['items'] as $it) {
-            if ($it['kind'] === 'other') continue;
+            $it = visible_item($it);
+            if (!$it) continue;
             $it['title'] = pretty_title($it['name']);
             unset($it['name']);
             $items[] = $it;

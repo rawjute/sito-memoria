@@ -6,8 +6,8 @@
   var ITEMS = [];
   FLOORS.forEach(function (f) { f.classes.forEach(function (c) { c.items.forEach(function (it) { ITEMS.push(it); }); }); });
 
-  var KINDS = { img: ['Immagine', 'Immagini'], pdf: ['Documento', 'Documenti'], video: ['Video', 'Video'], audio: ['Audio', 'Audio'], other: ['Altro file', 'Altro'] };
-  var KIND_ORDER = ['img', 'pdf', 'video', 'audio', 'other'];
+  var KINDS = { img: ['Immagine', 'Immagini'], pdf: ['Documento', 'Documenti'], video: ['Video', 'Video'], audio: ['Audio', 'Audio'], html: ['Pagina web', 'Pagine web'], other: ['Altro file', 'Altro'] };
+  var KIND_ORDER = ['img', 'pdf', 'video', 'audio', 'html', 'other'];
   var app = document.getElementById('app');
   var S = { f: 'all', room: '', wy: 0, wt: 'all', q: '', limit: 60, list: [] };
 
@@ -24,7 +24,7 @@
 
   /* ---------- anteprime ---------- */
   function placeholder(it) {
-    var h = hash(it.id), ar = { img: ['3/4', '4/5', '1/1', '4/3'][h % 4], pdf: '4/5', video: '16/9', audio: '2/1', other: '4/3' }[it.kind];
+    var h = hash(it.id), ar = { img: ['3/4', '4/5', '1/1', '4/3'][h % 4], pdf: '4/5', video: '16/9', audio: '2/1', html: '4/3', other: '4/3' }[it.kind];
     var st = 'style="--h:' + (h % 360) + ';--ar:' + ar + '"';
     switch (it.kind) {
       case 'img': return '<div class="th th-img" ' + st + '><div class="poster"><i></i><i></i><i></i></div></div>';
@@ -34,6 +34,7 @@
         var bars = '', x = h;
         for (var i = 0; i < 30; i++) { x = (x * 1103515245 + 12345) & 0x7fffffff; bars += '<span style="height:' + (20 + x % 80) + '%"></span>'; }
         return '<div class="th th-audio" ' + st + '><div class="wave">' + bars + '</div></div>';
+      case 'html': return '<div class="th th-html" ' + st + '><div class="win"><i></i><b></b><b></b><b></b></div><em>WEB</em></div>';
       default: return '<div class="th th-other" ' + st + '><span class="fileic">' + esc(ext(it.name)) + '</span></div>';
     }
   }
@@ -210,6 +211,8 @@
       case 'video': return '<video src="' + src + '" controls controlsList="nodownload" playsinline preload="metadata"></video>';
       case 'audio': return placeholder(it) + '<audio src="' + src + '" controls controlsList="nodownload" preload="metadata"></audio>';
       case 'pdf': return '<div class="pdfv" data-src="' + src + '"><p class="pdf-msg">Caricamento del documento…</p></div>';
+      // Finestra isolata: gli script della pagina funzionano ma non raggiungono il sito né l'account di chi guarda.
+      case 'html': return '<iframe src="' + src + '" sandbox="allow-scripts" referrerpolicy="no-referrer" title="' + esc(it.title) + '"></iframe>';
       default: return placeholder(it);
     }
   }

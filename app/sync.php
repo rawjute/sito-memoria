@@ -30,6 +30,7 @@ if ($onlyList) exit(0);
 $keep = [];
 $errors = 0;
 foreach ($items as $it) {
+    if (!visible_item($it)) continue; // Word, PowerPoint...: il sito non li mostra, inutile scaricarli
     $key = version_key($it);
     $keep[$key] = true;
     try {

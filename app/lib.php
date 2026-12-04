@@ -385,6 +385,7 @@ function file_kind(string $mime): ?string
     if (strpos($mime, 'video/') === 0) return 'video';
     if (strpos($mime, 'audio/') === 0) return 'audio';
     if ($mime === 'application/pdf') return 'pdf';
+    if ($mime === 'text/html') return 'html';
     return 'other';
 }
 
@@ -547,6 +548,31 @@ function find_item(array $tree, string $id): ?array
     return null;
 }
 
+/**
+ * Come il sito mostra un file, o null se non può mostrarlo (Word, PowerPoint...).
+ * Vale anche per gli elenchi letti prima che il sito riconoscesse le pagine HTML.
+ */
+function visible_item(array $it): ?array
+{
+    if ($it['kind'] === 'other' && $it['mime'] === 'text/html') $it['kind'] = 'html';
+    return $it['kind'] === 'other' ? null : $it;
+}
+
+/**
+ * Intestazioni per una pagina HTML caricata dalle classi. La pagina gira isolata (sandbox):
+ * i suoi script funzionano, ma non vedono il sito, la sessione né i file di chi la guarda.
+ */
+function html_page_headers(string $path): string
+{
+    header("Content-Security-Policy: sandbox allow-scripts; frame-ancestors 'self'");
+    header('Referrer-Policy: no-referrer');
+    $head = (string) file_get_contents($path, false, null, 0, 4096);
+    $declared = preg_match('/<meta[^>]+charset/i', $head) === 1;
+    // Senza dichiarazione, i file in UTF-8 mostrerebbero le lettere accentate sbagliate.
+    if (!$declared && preg_match('//u', (string) file_get_contents($path)) === 1) return 'text/html; charset=utf-8';
+    return 'text/html';
+}
+
 function all_items(array $tree): array
 {
     $out = [];
@@ -667,14 +693,15 @@ function demo_tree(): array
     // Come nell'archivio vero: tante seconde, qualche classe ancora vuota (E), nomi "Titolo - Autore.ext".
     $classes = [1 => 'ABCDE', 2 => 'ABCDEFGHILMNOPQ', 3 => 'ABCDE', 4 => 'ABCD', 5 => 'ABC'];
     $authors = ['Mario Rossi', 'Giulia Bianchi', 'Luca Verdi', 'Sara Neri'];
-    $exts = ['img' => 'jpg', 'pdf' => 'pdf', 'video' => 'mp4', 'audio' => 'mp3'];
+    $exts = ['img' => 'jpg', 'pdf' => 'pdf', 'video' => 'mp4', 'audio' => 'mp3', 'html' => 'html'];
     $titles = [
         'img'   => ['Cartellone della classe', 'Manifesto', 'Disegno', 'Foto del lavoro in aula', 'Collage', 'Striscione'],
         'pdf'   => ['Lettera', 'Poesia', 'Ricerca storica', 'Riflessione scritta', 'Giornalino di classe', 'Diario'],
         'video' => ['Video della classe', 'Cortometraggio', 'Intervista video', 'Lettura collettiva'],
         'audio' => ['Intervista audio', 'Podcast', 'Lettura ad alta voce', 'Brano musicale'],
+        'html'  => ['Pagina web della classe', 'Linea del tempo interattiva', 'Mappa della memoria'],
     ];
-    $mimes = ['img' => 'image/jpeg', 'pdf' => 'application/pdf', 'video' => 'video/mp4', 'audio' => 'audio/mpeg'];
+    $mimes = ['img' => 'image/jpeg', 'pdf' => 'application/pdf', 'video' => 'video/mp4', 'audio' => 'audio/mpeg', 'html' => 'text/html'];
     mt_srand(1990);
     $floors = empty_floors();
     $day = strtotime('2026-11-10');
@@ -685,7 +712,7 @@ function demo_tree(): array
             $count = $L === 'E' ? 0 : mt_rand(4, 10);
             for ($i = 0; $i < $count; $i++) {
                 $x = mt_rand(0, 99);
-                $k = $x < 35 ? 'img' : ($x < 65 ? 'pdf' : ($x < 85 ? 'video' : 'audio'));
+                $k = $x < 35 ? 'img' : ($x < 62 ? 'pdf' : ($x < 80 ? 'video' : ($x < 93 ? 'audio' : 'html')));
                 $t = $titles[$k][mt_rand(0, count($titles[$k]) - 1)];
                 $name = $t . ' - ' . $authors[mt_rand(0, 3)] . '.' . $exts[$k];
                 $items[] = [

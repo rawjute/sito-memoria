@@ -160,6 +160,13 @@ em.pdf{background:#b3261e}
 .th-audio{background:linear-gradient(135deg,#f3e3c3,hsl(var(--h) 45% 80%))}
 .wave{display:flex;gap:3px;align-items:center;height:46%;width:74%}
 .wave span{flex:1;background:var(--accent);border-radius:2px;opacity:.85}
+.th-html{background:linear-gradient(135deg,hsl(var(--h) 25% 88%),hsl(var(--h) 30% 74%))}
+.th-html .win{width:66%;aspect-ratio:4/3;background:#fff;border-radius:6px;box-shadow:0 6px 14px #0002;overflow:hidden;position:relative;padding:22% 10% 0}
+.th-html .win i{position:absolute;left:0;right:0;top:0;height:14%;background:#e9e4da;
+  background-image:radial-gradient(circle,#d0897d 35%,transparent 40%),radial-gradient(circle,#d8b56a 35%,transparent 40%),radial-gradient(circle,#8fb07d 35%,transparent 40%);
+  background-size:12px 100%;background-repeat:no-repeat;background-position:6px 50%,18px 50%,30px 50%}
+.th-html .win b{display:block;height:9%;margin-bottom:7%;background:hsl(var(--h) 30% 60%);border-radius:2px}
+.th-html .win b+b{background:#ddd;width:85%}.th-html .win b+b+b{width:60%}
 .th-other{background:linear-gradient(135deg,#e7e2d8,#d6cfc1)}
 .th-other .fileic{width:40%;aspect-ratio:.78;background:#fff;border-radius:4px;box-shadow:0 6px 14px #0002;display:grid;place-items:end center;padding-bottom:10%;font-weight:700;font-size:13px;color:var(--muted);letter-spacing:.06em}
 
