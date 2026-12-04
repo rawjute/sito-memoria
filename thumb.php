@@ -10,7 +10,7 @@ if (is_demo()) {
     exit;
 }
 try {
-    $it = find_item(get_tree(), $id);
+    $it = find_item(cached_tree(), $id);
     $path = $it ? cached_thumb($it, $size) : null;
 } catch (Throwable $e) {
     error_log('[memoria] anteprima ' . $id . ': ' . $e->getMessage());

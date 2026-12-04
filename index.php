@@ -2,8 +2,10 @@
 require __DIR__ . '/app/lib.php';
 $u = require_login();
 
+// La pagina usa subito l'elenco salvato; se è vecchio, il Drive si rilegge dopo averla consegnata (in fondo).
+$refresh = tree_is_stale();
 try {
-    $tree = get_tree();
+    $tree = cached_tree();
 } catch (Throwable $e) {
     error_log('[memoria] ' . $e->getMessage());
     fail_page('Archivio non disponibile', is_admin($u) ? $e->getMessage() : 'Il materiale non si riesce a caricare in questo momento. Riprova tra qualche minuto.', 503);
@@ -37,6 +39,7 @@ $data = [
 ];
 $site = h(cfg('site_title') ?? 'Per non dimenticare');
 $v = (string) filemtime(__DIR__ . '/assets/app.js') . filemtime(__DIR__ . '/assets/app.css');
+ob_start();
 ?><!doctype html>
 <html lang="it">
 <head>
@@ -69,3 +72,12 @@ $v = (string) filemtime(__DIR__ . '/assets/app.js') . filemtime(__DIR__ . '/asse
 <script src="assets/app.js?v=<?= $v ?>"></script>
 </body>
 </html>
+<?php
+if ($refresh) {
+    finish_response();
+    try {
+        get_tree(); // rilegge il Drive; chi arriva nel frattempo usa l'elenco salvato
+    } catch (Throwable $e) {
+        error_log('[memoria] ' . $e->getMessage());
+    }
+}

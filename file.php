@@ -9,7 +9,7 @@ if (is_demo()) {
     exit;
 }
 try {
-    $it = find_item(get_tree(), $id);
+    $it = find_item(cached_tree(), $id);
     $it = $it ? visible_item($it) : null;
     if (!$it) {
         http_response_code(404);

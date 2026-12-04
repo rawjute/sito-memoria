@@ -102,13 +102,17 @@ function fail_page(string $title, string $message, int $status = 500): void
 
 /* ------------------------------------------------------------------ sessione e utenti */
 
-function start_session(): void
+/**
+ * $readOnly: legge la sessione e la chiude subito. PHP blocca la sessione finché è aperta, quindi
+ * con una sessione aperta le anteprime e i file dello stesso utente arriverebbero uno alla volta.
+ */
+function start_session(bool $readOnly = false): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_name('memoria');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
-    session_start();
+    $readOnly ? session_start(['read_and_close' => true]) : session_start();
 }
 
 function login_disabled(): bool
@@ -120,7 +124,7 @@ function login_disabled(): bool
 function current_user(): ?array
 {
     if (login_disabled()) return ['email' => 'demo@' . cfg('allowed_domain'), 'name' => 'Modalità demo', 'demo' => true];
-    start_session();
+    if (session_status() !== PHP_SESSION_ACTIVE && !isset($_SESSION)) start_session(true);
     return $_SESSION['user'] ?? null;
 }
 
@@ -534,6 +538,43 @@ function get_tree(bool $force = false): array
         fclose($lock);
     }
     return $cached;
+}
+
+/**
+ * Elenco per pagine, anteprime e file: quello salvato, anche se un po' vecchio, così nessuno aspetta il Drive.
+ * Solo la primissima volta (nessun elenco salvato) si aspetta la lettura completa.
+ */
+function cached_tree(): array
+{
+    if (is_demo()) return demo_tree();
+    return read_json(data_path('tree.json')) ?: get_tree();
+}
+
+function tree_is_stale(): bool
+{
+    if (is_demo()) return false;
+    $file = data_path('tree.json');
+    return !is_file($file) || time() - filemtime($file) >= (int) cfg('refresh_seconds');
+}
+
+/**
+ * Consegna al browser la pagina già pronta e chiude la risposta; lo script può continuare
+ * (per esempio per rileggere il Drive) senza far aspettare chi guarda.
+ */
+function finish_response(): void
+{
+    ignore_user_abort(true);
+    @set_time_limit(300);
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    if (ob_get_level() > 0) {
+        if (!headers_sent()) {
+            header('Content-Length: ' . ob_get_length());
+            header('Connection: close');
+        }
+        while (ob_get_level() > 0) ob_end_flush();
+    }
+    flush();
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 }
 
 function find_item(array $tree, string $id): ?array
